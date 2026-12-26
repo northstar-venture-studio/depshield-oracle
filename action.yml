@@ -1,0 +1,41 @@
+name: "DepShield Oracle — Dependency Manifest Check"
+description: "Use BEFORE installing or auditing a full dependency file (package.json, requirements.txt, pyproject.toml, Cargo.toml, go.mod, or mcp.json, up to 50 packages). Returns per-package and overall ALLOW/WARN/BLOCK verdicts, zero-CVE install-hook flags, safe alternatives, and an Ed25519 audit receipt for PR/CI logs."
+author: "Northstar Venture Studio"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  api-url:
+    description: "DepShield Oracle base URL"
+    required: false
+    default: "https://depshield-oracle.northstarventurestudiohq.workers.dev"
+  manifests:
+    description: "Space- or comma-separated manifest paths (relative to the workspace). Empty = auto-discover package.json, requirements*.txt, Cargo.toml, go.mod."
+    required: false
+    default: ""
+  fail-on:
+    description: "Fail the check on: block | warn | never"
+    required: false
+    default: "block"
+  fail-on-unverified:
+    description: "Fail if any package could not be verified (e.g. payment required and free tier exhausted)"
+    required: false
+    default: "false"
+  fallback-free:
+    description: "If verify_manifest returns 402 (paid-only), fall back to free-tier verify_package calls (10/day/IP)"
+    required: false
+    default: "true"
+  payment-signature:
+    description: "Optional base64 x402 v2 PAYMENT-SIGNATURE for paid verify_manifest calls ($0.02)"
+    required: false
+    default: ""
+outputs:
+  block:
+    description: "Number of BLOCK verdicts"
+  warn:
+    description: "Number of WARN verdicts"
+  unverified:
+    description: "Number of packages that could not be verified"
+runs:
+  using: "node20"
+  main: "depshield-action.mjs"

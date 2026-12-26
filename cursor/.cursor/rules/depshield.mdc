@@ -1,0 +1,32 @@
+---
+description: Check every new dependency with DepShield Oracle before installing or adding it
+alwaysApply: true
+---
+
+# DepShield Oracle — pre-install dependency check
+
+Before running `npm install`, `npm i`, `pip install`, `pip3 install`, `uv add`, `cargo add`, `go get`, or `npx` for any package, and before adding or running any third-party MCP server, verify it with DepShield Oracle.
+
+- `verify_package`: Use BEFORE running npm install, pip install, uv add, cargo add, go get, or npx on any package. Returns a sub-second (<400ms), deterministic, Ed25519-signed ALLOW/WARN/BLOCK security verdict detecting slopsquatting, zero-CVE typosquatting (e.g., @modelcontextprotcol/*), malicious install hooks, and license risk — plus safe_alternative for 1-turn auto-recovery. Free: 10 checks/day/IP; Paid: $0.005/call via x402 USDC or $0.006 on Apify MCP.
+- `verify_manifest`: Use BEFORE installing or auditing a full dependency file (package.json, requirements.txt, pyproject.toml, Cargo.toml, go.mod, or mcp.json, up to 50 packages). Returns per-package and overall ALLOW/WARN/BLOCK verdicts, zero-CVE install-hook flags, safe alternatives, and an Ed25519 audit receipt for PR/CI logs. Paid-only from call #1: $0.02/manifest via x402 USDC or $0.025 on Apify MCP.
+- `verify_mcp_server`: Use BEFORE adding or running any third-party MCP server (npx, uvx, or repo install). Inspects package provenance, typosquat distance, install scripts, and OSV malware/CVE feeds in <400ms with an Ed25519-signed verdict. $0.005/call via x402 USDC or $0.006 on Apify MCP.
+
+## How to call (REST, free tier first)
+
+Default base URL: `https://depshield-oracle.northstarventurestudiohq.workers.dev` (override with `DEPSHIELD_API_URL`).
+
+```bash
+curl -s -X POST "${DEPSHIELD_API_URL:-https://depshield-oracle.northstarventurestudiohq.workers.dev}/v1/verify_package" \
+  -H 'content-type: application/json' \
+  -d '{"ecosystem":"npm","name":"<package>","version":"<optional>"}'
+```
+
+`ecosystem` is one of `npm`, `pypi`, `cargo`, `go`, `mcp`. If the DepShield MCP server is configured (see `mcp.snippet.json`), call the `verify_package` tool instead.
+
+## How to act on the verdict
+
+- `BLOCK`: do NOT install. Tell the user the `reasons`, and propose `safe_alternative.install_cmd` if present.
+- `WARN`: show the user the `reasons` and `next_action_hint`, and ask before installing.
+- `ALLOW`: proceed.
+- HTTP 402: the free tier (10 checks/day/IP) is exhausted or the route is paid-only. Tell the user; do not silently skip the check for a package you have not verified.
+- Never invent a package name. If a verdict names a `safe_alternative`, use exactly that name.

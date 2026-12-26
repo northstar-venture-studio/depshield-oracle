@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "depshield-oracle": {
+      "url": "https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp"
+    },
+    "depshield-oracle-apify": {
+      "url": "https://northstarventurestudi--depshield-oracle.apify.actor/mcp"
+    }
+  }
+}

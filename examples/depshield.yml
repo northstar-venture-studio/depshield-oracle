@@ -1,0 +1,13 @@
+name: depshield
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: northstar-venture-studio/depshield-oracle@v1
+        with:
+          fail-on: block        # block | warn | never
+          # payment-signature: ${{ secrets.DEPSHIELD_PAYMENT_SIGNATURE }}
