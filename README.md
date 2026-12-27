@@ -4,6 +4,117 @@ Pre-install security and slopsquatting guard for autonomous coding agents. DepSh
 
 This repository is the free MIT integration pack: a Claude Code `PreToolUse` hook, a Cursor rule, and a GitHub Action. They call the hosted DepShield Oracle API. No API key is required for the free tier.
 
+## Install the MCP server
+
+Endpoint (Streamable HTTP, no API key): `https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp`
+
+Tools: `verify_package` (10 free checks/day per IP, then $0.005), `verify_manifest` ($0.02), `verify_mcp_server` ($0.005). Paid calls settle in USDC on Base via x402.
+
+[![Install MCP Server in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](cursor://anysphere.cursor-deeplink/mcp/install?name=depshield-oracle&config=eyJ1cmwiOiJodHRwczovL2RlcHNoaWVsZC1vcmFjbGUubm9ydGhzdGFydmVudHVyZXN0dWRpb2hxLndvcmtlcnMuZGV2L21jcCJ9)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_DepShield_Oracle-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=depshield-oracle&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fdepshield-oracle.northstarventurestudiohq.workers.dev%2Fmcp%22%7D)
+
+The Cursor badge uses the official install deeplink. GitHub does not open `cursor://` links from a rendered README, so if the badge does nothing, copy this link into your browser's address bar:
+
+```text
+cursor://anysphere.cursor-deeplink/mcp/install?name=depshield-oracle&config=eyJ1cmwiOiJodHRwczovL2RlcHNoaWVsZC1vcmFjbGUubm9ydGhzdGFydmVudHVyZXN0dWRpb2hxLndvcmtlcnMuZGV2L21jcCJ9
+```
+
+### Claude Code
+
+```bash
+claude mcp add --transport http depshield-oracle https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp
+```
+
+To also block risky installs before they run, add the [PreToolUse hook](#claude-code) below.
+
+### Cursor
+
+Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "depshield-oracle": {
+      "url": "https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp"
+    }
+  }
+}
+```
+
+### VS Code (GitHub Copilot)
+
+Add to `.vscode/mcp.json`, or run it from a terminal:
+
+```json
+{
+  "servers": {
+    "depshield-oracle": {
+      "type": "http",
+      "url": "https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp"
+    }
+  }
+}
+```
+
+```bash
+code --add-mcp '{"name":"depshield-oracle","type":"http","url":"https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp"}'
+```
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "depshield-oracle": {
+      "serverUrl": "https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp"
+    }
+  }
+}
+```
+
+### Cline
+
+In Cline, open **MCP Servers**, then **Remote Servers**, and add this to the configuration:
+
+```json
+{
+  "mcpServers": {
+    "depshield-oracle": {
+      "url": "https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp",
+      "type": "streamableHttp"
+    }
+  }
+}
+```
+
+### Any MCP client
+
+```bash
+curl -s https://depshield-oracle.northstarventurestudiohq.workers.dev/mcp \
+  -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+### x402 over plain HTTP (no MCP client)
+
+```bash
+# Free tier: 10 single-package checks per day per IP
+curl -s -X POST https://depshield-oracle.northstarventurestudiohq.workers.dev/v1/verify_package \
+  -H 'content-type: application/json' \
+  -d '{"ecosystem":"npm","name":"lodash"}'
+
+# Paid from call #1: HTTP 402 with a PAYMENT-REQUIRED header (x402 v2).
+# Retry with a PAYMENT-SIGNATURE header; a settled response includes PAYMENT-RESPONSE.
+curl -s -i -X POST https://depshield-oracle.northstarventurestudiohq.workers.dev/v1/verify_manifest \
+  -H 'content-type: application/json' \
+  -d '{"ecosystem":"npm","packages":[{"name":"lodash"},{"name":"expresss"}]}'
+```
+
+Agent discovery: [`/llms.txt`](https://depshield-oracle.northstarventurestudiohq.workers.dev/llms.txt), [`/.well-known/mcp.json`](https://depshield-oracle.northstarventurestudiohq.workers.dev/.well-known/mcp.json), [`/openapi.json`](https://depshield-oracle.northstarventurestudiohq.workers.dev/openapi.json). Official MCP Registry: `io.github.northstar-venture-studio/depshield-oracle`. Glama connector: [DepShield Oracle](https://glama.ai/mcp/connectors/io.github.northstar-venture-studio/depshield-oracle).
+
 ## What it stops
 
 - **Slopsquatting / hallucinated packages** — names an agent invents that do not exist, or that an attacker registered because agents keep inventing them
