@@ -2,6 +2,8 @@
 
 Pre-install security and slopsquatting guard for autonomous coding agents. DepShield Oracle returns deterministic, Ed25519-signed `ALLOW` / `WARN` / `BLOCK` verdicts for npm, PyPI, Cargo, Go, and MCP server packages, typically in under 400ms.
 
+**Try it live in your browser:** [interactive package checker](https://depshield-oracle.northstarventurestudiohq.workers.dev/) — pick npm, PyPI, Cargo, Go, or MCP, enter a package, and see the signed `ALLOW` / `WARN` / `BLOCK` verdict, risk score, reasons, `safe_alternative`, and an Ed25519 receipt verified in the browser. No signup.
+
 This repository is the free MIT integration pack: a Claude Code `PreToolUse` hook, a Cursor rule, and a GitHub Action. They call the hosted DepShield Oracle API. No API key is required for the free tier.
 
 ## Install the MCP server
@@ -131,6 +133,7 @@ Base URL: `https://depshield-oracle.northstarventurestudiohq.workers.dev`
 
 | Method | Path | Price |
 | --- | --- | --- |
+| `GET` | [`/`](https://depshield-oracle.northstarventurestudiohq.workers.dev/) | free — interactive web checker for browsers; JSON discovery for API clients |
 | `GET` | [`/health`](https://depshield-oracle.northstarventurestudiohq.workers.dev/health) | free |
 | `GET` | [`/llms.txt`](https://depshield-oracle.northstarventurestudiohq.workers.dev/llms.txt) | free |
 | `GET` | [`/openapi.json`](https://depshield-oracle.northstarventurestudiohq.workers.dev/openapi.json) | free |
