@@ -1,4 +1,6 @@
 # DepShield Oracle
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-northstar-venture-studio-depshield-oracle-c708f389/badge.svg)](https://www.tensorblock.co/mcp/servers/github-northstar-venture-studio-depshield-oracle-c708f389)
+
 
 Pre-install security and slopsquatting guard for autonomous coding agents. DepShield Oracle returns deterministic, Ed25519-signed `ALLOW` / `WARN` / `BLOCK` verdicts for npm, PyPI, Cargo, Go, and MCP server packages, typically in under 400ms.
 
